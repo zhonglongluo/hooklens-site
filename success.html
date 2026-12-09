@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Confirmed — Unlocking HookLens Pro</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --card: #151926;
+      --border: rgba(245, 158, 11, 0.35);
+      --amber: #fbbf24;
+      --green: #34d399;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(700px 420px at 50% 0%, rgba(245, 158, 11, 0.16), transparent 70%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", sans-serif;
+    }
+    .box {
+      max-width: 520px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 34px 30px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .icon {
+      width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 18px;
+      display: grid; place-items: center; font-size: 28px;
+      background: rgba(245, 158, 11, 0.14); border: 2px solid var(--amber);
+    }
+    .icon.done {
+      background: rgba(16, 185, 129, 0.16); border-color: var(--green);
+    }
+    h1 { font-size: 24px; font-weight: 850; margin-bottom: 10px; }
+    p { font-size: 14.5px; color: var(--muted); line-height: 1.65; }
+    .status-pill {
+      display: inline-block; margin: 18px 0 22px; padding: 7px 14px;
+      border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: rgba(245, 158, 11, 0.14); color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .status-pill.done {
+      background: rgba(16, 185, 129, 0.16); color: var(--green);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14px;
+      background: linear-gradient(135deg, #fbbf24, #d97706); color: #111318;
+      text-decoration: none; border: none; cursor: pointer;
+    }
+    .sub-link { display: block; margin-top: 16px; font-size: 13px; color: var(--muted); text-decoration: none; }
+    .sub-link:hover { color: #fff; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="icon" id="statusIcon">⚡</div>
+    <h1 id="headline">Payment Confirmed — Activating HookLens Pro…</h1>
+    <p id="desc">
+      No license key needed. HookLens is automatically syncing your Pro access inside Chrome and redirecting you to your Studio Dashboard.
+    </p>
+    <div class="status-pill" id="statusPill">Connecting to HookLens Chrome Extension…</div>
+    <div>
+      <button class="btn" id="openBtn" type="button" style="display:none;">Open HookLens Pro Studio →</button>
+    </div>
+    <a class="sub-link" href="./">← Back to HookLens Home</a>
+  </main>
+
+  <script>
+    const icon = document.getElementById('statusIcon');
+    const headline = document.getElementById('headline');
+    const desc = document.getElementById('desc');
+    const pill = document.getElementById('statusPill');
+    const openBtn = document.getElementById('openBtn');
+
+    let extResponded = false;
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      const msg = event.data;
+      if (!msg || msg.source !== 'hooklens-extension') return;
+      extResponded = true;
+
+      if (msg.status === 'unlocked') {
+        icon.textContent = '✓';
+        icon.classList.add('done');
+        headline.textContent = 'HookLens Pro Unlocked!';
+        desc.textContent = 'Unlimited local swipe-file vault, batch CSV/Notion exports, and full pattern analytics are now active. Redirecting you to Studio…';
+        pill.textContent = 'PRO ACTIVE · Redirecting automatically';
+        pill.classList.add('done');
+        openBtn.style.display = 'inline-flex';
+        openBtn.onclick = () => {
+          window.postMessage({ source: 'hooklens-page', action: 'open-dashboard' }, window.location.origin);
+        };
+      } else if (msg.status === 'failed') {
+        icon.textContent = '!';
+        headline.textContent = 'Could Not Verify Order Automatically';
+        desc.textContent = msg.message || 'Please make sure you arrived from your checkout confirmation link, or contact support@hooklens.app.';
+        pill.textContent = 'Verification pending';
+      }
+    });
+
+    // If extension isn't installed yet after 3.5 seconds, guide the user clearly
+    setTimeout(() => {
+      if (extResponded) return;
+      headline.textContent = 'Install HookLens Extension to Finish Auto-Unlock';
+      desc.textContent = 'Your payment redirect was detected, but the HookLens Chrome Extension is not active in this browser yet. Install HookLens in Chrome, then refresh this page — Pro will unlock automatically.';
+      pill.textContent = 'Extension not detected in this browser';
+    }, 3500);
+  </script>
+</body>
+</html>
