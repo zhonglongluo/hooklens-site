@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HookLens — 100% Local Viral Hook Dissector & Swipe File for Chrome</title>
+  <meta name="description" content="Spot viral outliers and dissect high-converting hooks on X, YouTube, Reddit, TikTok, and Xiaohongshu. 100% local Chrome extension with zero API keys." />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121622;
+      --card: #171c2b;
+      --border: rgba(255, 255, 255, 0.08);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(900px 500px at 50% -10%, rgba(245, 158, 11, 0.14), transparent 70%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "PingFang SC", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 0; border-bottom: 1px solid var(--border);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .logo-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, #1b1f2e, #0f121b);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: grid; place-items: center; color: var(--amber-bright); font-weight: 900;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14.5px;
+      border: 1px solid var(--border); background: var(--card); color: #fff;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(245, 158, 11, 0.45); }
+    .btn-primary {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #0f1117; border-color: transparent;
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.24);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .hero { text-align: center; padding: 78px 0 56px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: rgba(245, 158, 11, 0.12); color: var(--amber-bright);
+      border: 1px solid rgba(245, 158, 11, 0.35); margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(34px, 5.2vw, 58px); line-height: 1.08;
+      letter-spacing: -0.03em; font-weight: 850; max-width: 820px; margin: 0 auto 20px;
+    }
+    .highlight { color: var(--amber-bright); }
+    .subtitle {
+      font-size: 18px; color: var(--muted); max-width: 660px; margin: 0 auto 32px;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 22px; }
+    .trust-note { font-size: 13px; color: var(--muted); }
+    .platforms {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin: 44px auto 0;
+    }
+    .plat-pill {
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: #d1d5db;
+    }
+    .section { padding: 68px 0; border-top: 1px solid var(--border); }
+    .section-title { text-align: center; font-size: 32px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .section-sub { text-align: center; color: var(--muted); max-width: 580px; margin: 0 auto 44px; font-size: 15.5px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .feature-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
+    }
+    .feature-card h3 { font-size: 17px; margin: 12px 0 8px; }
+    .feature-card p { font-size: 14px; color: var(--muted); }
+    .icon-box {
+      width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+      background: rgba(245, 158, 11, 0.14); color: var(--amber-bright); font-size: 18px; font-weight: 700;
+    }
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; align-items: stretch;
+    }
+    .price-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      display: flex; flex-direction: column;
+    }
+    .price-card.featured {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.09), var(--card) 42%);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .price-tag { font-size: 40px; font-weight: 850; margin: 14px 0 6px; letter-spacing: -0.03em; }
+    .price-tag span { font-size: 15px; font-weight: 500; color: var(--muted); }
+    .strike { font-size: 18px; color: var(--muted); text-decoration: line-through; margin-right: 6px; }
+    .check-list { list-style: none; margin: 18px 0 26px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #d1d5db; flex: 1; }
+    .check-list li::before { content: "✓ "; color: var(--green); font-weight: 800; }
+    .faq { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .faq-item h4 { font-size: 15.5px; margin-bottom: 6px; }
+    .faq-item p { font-size: 14px; color: var(--muted); }
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0; color: var(--muted); font-size: 13.5px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a class="logo" href="./">
+        <span class="logo-mark">H</span>
+        <span>HookLens</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="./privacy.html">Privacy</a>
+        <a class="btn btn-primary" style="padding:8px 16px;font-size:13.5px;" href="#pricing">Get HookLens</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="badge">⚡ 100% Local Chrome Extension · Zero API Keys · Bilingual EN / 中文</div>
+      <h1>Spot Viral Outliers &amp; Dissect Winning Hooks <span class="highlight">While You Browse</span></h1>
+      <p class="subtitle">
+        Stop taking messy screenshots you never revisit. HookLens computes outlier ratios, identifies the exact psychological hook formula, and builds your private Notion-ready swipe file in one click.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="https://chromewebstore.google.com" target="_blank" rel="noreferrer">Add to Chrome — Free</a>
+        <a class="btn" href="#pricing">Unlock Lifetime Pro ($19 Early Bird)</a>
+      </div>
+      <div class="trust-note">Works offline · All data stored locally in Chrome · 14-day money-back guarantee</div>
+      <div class="platforms">
+        <span class="plat-pill">X / Twitter</span>
+        <span class="plat-pill">YouTube &amp; Shorts</span>
+        <span class="plat-pill">Reddit</span>
+        <span class="plat-pill">TikTok</span>
+        <span class="plat-pill">Xiaohongshu 小红书</span>
+        <span class="plat-pill">Any Web Article</span>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <h2 class="section-title">Everything You Need to Reverse-Engineer Viral Hooks</h2>
+      <p class="section-sub">Built for solo founders, YouTubers, newsletter writers, and social growth marketers who care about distribution.</p>
+      <div class="grid-3">
+        <div class="feature-card">
+          <div class="icon-box">🔥</div>
+          <h3>Platform-Specific Outlier Math</h3>
+          <p>Automatically computes YouTube Views/Subs multipliers, Xiaohongshu Save-to-Like intent ratios, X engagement density, and Reddit debate heat directly from the active page.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-box">🧬</div>
+          <h3>10-Archetype Hook Dissector</h3>
+          <p>Deterministically classifies Contrarian, Proof/Revenue, Pain Warning, Curiosity Gap, Specific List, Contrast, and Blueprint triggers — with instant psychological breakdown.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-box">📝</div>
+          <h3>Fill-in-the-Blank Swipe Templates</h3>
+          <p>Every captured post is converted into a reusable template plus 3 concrete rewrite angles you can adapt for your own SaaS, videos, or threads in seconds.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-box">◧</div>
+          <h3>Native Chrome Side Panel</h3>
+          <p>Browse feeds on the left, dissect and tag hooks on the right without leaving the tab. Press <code>Alt+Shift+H</code> anytime to open.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-box">📊</div>
+          <h3>Niche Pattern Analytics</h3>
+          <p>See which hook archetypes and opening lengths dominate your saved swipe file so you double down on proven structures instead of guessing.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-box">🔒</div>
+          <h3>100% Local &amp; Notion/CSV Ready</h3>
+          <p>Zero OpenAI bills, zero cloud surveillance. Export clean Notion Markdown, Excel-ready UTF-8 CSV, or JSON backups anytime.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <h2 class="section-title">Simple, Fair Pricing — Zero API Subscriptions</h2>
+      <p class="section-sub">Start free in Chrome. Upgrade once when your swipe file grows.</p>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div style="font-weight:700;color:var(--muted);">FREE STARTER</div>
+          <div class="price-tag">$0 <span>forever</span></div>
+          <p style="font-size:13.5px;color:var(--muted);">Perfect for testing HookLens on your daily feed.</p>
+          <ul class="check-list">
+            <li>Unlimited live page dissections</li>
+            <li>Up to 25 saved hooks in local vault</li>
+            <li>All 5 social platforms + generic web</li>
+            <li>1-click Notion Markdown copy</li>
+            <li>Offline Hook Lab manual analyzer</li>
+          </ul>
+          <a class="btn" href="https://chromewebstore.google.com" target="_blank" rel="noreferrer">Install Free on Chrome</a>
+        </div>
+
+        <div class="price-card featured">
+          <div style="font-weight:700;color:var(--amber-bright);">EARLY-BIRD LIFETIME PRO</div>
+          <div class="price-tag"><span class="strike">$49</span>$19 <span>one-time</span></div>
+          <p style="font-size:13.5px;color:var(--muted);">Limited launch offer for first 200 creators &amp; founders.</p>
+          <ul class="check-list">
+            <li>Unlimited local swipe-file vault</li>
+            <li>Batch CSV (Excel) &amp; Notion Markdown export</li>
+            <li>Full Niche Pattern Analytics dashboard</li>
+            <li>JSON Backup &amp; Restore across devices</li>
+            <li>All future platform parser updates included</li>
+          </ul>
+          <!-- REPLACE href WITH YOUR REAL LEMON SQUEEZY / CREEM / GUMROAD CHECKOUT URL -->
+          <a class="btn btn-primary" href="mailto:support@hooklens.app?subject=HookLens%20Pro%20Early%20Bird%20($19)">Get Lifetime Pro — $19</a>
+        </div>
+
+        <div class="price-card">
+          <div style="font-weight:700;color:var(--muted);">PRO MONTHLY</div>
+          <div class="price-tag">$9 <span>/ month</span></div>
+          <p style="font-size:13.5px;color:var(--muted);">Flexible monthly plan. Cancel anytime in 1 click.</p>
+          <ul class="check-list">
+            <li>Everything in Pro Lifetime</li>
+            <li>Instant license key delivered via email</li>
+            <li>Priority support &amp; platform parser fixes</li>
+            <li>14-day no-questions-asked refund policy</li>
+          </ul>
+          <!-- REPLACE href WITH YOUR REAL MONTHLY CHECKOUT URL -->
+          <a class="btn" href="mailto:support@hooklens.app?subject=HookLens%20Pro%20Monthly%20($9/mo)">Start Monthly — $9/mo</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <div class="faq" style="margin-top:28px;">
+        <div class="faq-item">
+          <h4>Does HookLens require an OpenAI or Claude API key?</h4>
+          <p>No. HookLens uses a fast deterministic rule &amp; ratio engine running 100% locally inside Chrome. Zero token costs and instant results.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Does HookLens scrape in the background or risk my social accounts?</h4>
+          <p>Never. HookLens only reads the visible text and public engagement counters of the active post you are already viewing when you click Scan or Capture. It makes zero automated requests to social platforms.</p>
+        </div>
+        <div class="faq-item">
+          <h4>How do I activate Pro after purchase?</h4>
+          <p>Right after checkout you receive a license key by email. Open HookLens Side Panel or Studio Dashboard, paste the key into the Pro License field, and click Activate.</p>
+        </div>
+        <div class="faq-item">
+          <h4>What is your refund policy?</h4>
+          <p>We offer a full 14-day no-questions-asked refund. Just email support@hooklens.app with your order receipt.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>© 2026 HookLens. All rights reserved.</div>
+      <div class="nav-links" style="gap:18px;">
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms &amp; Refund Policy</a>
+        <a href="mailto:support@hooklens.app">support@hooklens.app</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
